@@ -1,10 +1,9 @@
-
 from datetime import datetime, timedelta, timezone
 
 import streamlit as st
 
 from SmartBin_Web.analytics import segment, forecast, full_time
-from SmartBin_Web.schedule import MODES, rounds, build_schedule
+from SmartBin_Web.schedule import MODES, build_schedule
 
 MYT = timezone(timedelta(hours=8))
 
@@ -135,7 +134,8 @@ def show_planner(rows, next_round, action):
         eta=real["eta"],
         forecast_time=real.get("start"),
         now=now,
-        lookahead=5
+        lookahead=5,
+        events=segment(rows)[0]
     )
 
     if schedule_data:

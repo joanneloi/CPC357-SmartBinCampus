@@ -1,0 +1,9 @@
+# The website and its tests. Python 3.11 or newer.
+flask>=3.0
+holidays>=0.50
+joblib>=1.3
+numpy>=1.26
+requests>=2.31
+scikit-learn>=1.4
+segno>=1.6
+pytest>=8.0

@@ -1,0 +1,2 @@
+<option value="">All Malaysia</option>
+{% for s in states %}<optgroup label="{{ s }}">{% for a in areas if a.state == s %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</optgroup>{% endfor %}

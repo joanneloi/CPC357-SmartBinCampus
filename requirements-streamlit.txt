@@ -1,0 +1,4 @@
+# Only for the first version of the dashboard, SmartBin_Web/app.py
+-r requirements.txt
+plotly>=5.20
+streamlit>=1.37

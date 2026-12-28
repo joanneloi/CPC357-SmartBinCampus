@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Records, SmartBin Malaysia{% endblock %}
+{% block main %}
+<main class="page">
+  <div class="head">
+    <div><h1>Records</h1><p>Every bin that a person marked as emptied, who did it, and what the planned routes saved.</p></div>
+    <div class="pair"><label><span>Area</span><select id="area">{% include "_areas.html" %}</select></label>
+      <label><span>Period</span><select id="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="365">Last 12 months</option></select></label></div>
+  </div>
+  <div id="body"><p>Loading ...</p></div>
+</main>
+<script type="module" src="{{ url_for('static', filename='js/records.js') }}"></script>
+{% endblock %}

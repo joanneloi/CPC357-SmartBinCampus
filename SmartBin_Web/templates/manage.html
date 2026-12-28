@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Manage, SmartBin Malaysia{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block main %}
+<main class="page">
+  <div class="head"><div><h1>Manage</h1><p>Add, move and remove bins, connect more ESP32 boards, and give people an account.</p></div>
+    <a class="btn" href="/stickers">Print QR stickers</a></div>
+  <div class="cols wide-left">
+    <div class="box"><h2>Place on the map</h2><p id="hint" class="muted">Click the map to place a new bin, or click a bin to change it.</p><div id="map" class="small-map"></div></div>
+    <form class="box form" id="bin" novalidate><h2 id="title">New bin</h2>
+      <label><span>Name</span><input type="text" name="name" maxlength="60" placeholder="For example: Batu Ferringhi Beach"></label>
+      <label><span>Area</span><select name="area"></select></label>
+      <div class="two" id="new-area" hidden><label><span>Name of the new area</span><input type="text" name="area_name" maxlength="40"></label>
+        <label><span>State</span><select name="state"><option value="">Choose</option>{% for s in all_states %}<option>{{ s }}</option>{% endfor %}</select></label></div>
+      <div class="two"><label><span>Kind of place</span><select name="type"></select></label>
+        <label><span>Size, litres</span><select name="litres"><option>30</option><option>120</option><option>240</option><option selected>660</option><option>1100</option></select></label></div>
+      <div class="two"><label><span>Latitude</span><input type="text" name="lat" inputmode="decimal"></label><label><span>Longitude</span><input type="text" name="lon" inputmode="decimal"></label></div>
+      <div role="radiogroup" aria-label="Data"><label class="check"><input type="radio" name="source" value="simulated" checked>Simulated bin</label>
+        <label class="check"><input type="radio" name="source" value="thingspeak">Real bin with an ESP32 and a ThingSpeak channel</label></div>
+      <div class="two" id="channel" hidden><label><span>Channel ID</span><input type="text" name="channel_id" inputmode="numeric"></label><label><span>Read API key</span><input type="text" name="read_key" autocomplete="off" spellcheck="false"></label></div>
+      <p class="muted small" id="own" hidden>BIN001 takes its channel from .streamlit/secrets.toml.</p>
+      <p id="error" role="alert" class="wrong"></p>
+      <div class="two"><button class="btn main" id="save">Add bin</button><button class="btn" type="button" id="cancel">Clear</button></div>
+      <button class="btn danger" type="button" id="remove" hidden>Remove this bin</button>
+    </form>
+  </div>
+  <div class="box"><h2>Accounts</h2>
+    <p class="muted">Crew can use the map, routes and live page. Managers can use everything.</p>
+    <div class="scroll"><table><thead><tr><th>User name</th><th>Role</th><th>Since</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+    <form id="user" class="inline" novalidate><label><span>User name</span><input type="text" name="name" autocomplete="off" autocapitalize="none"></label>
+      <label><span>Password</span><input type="password" name="password" autocomplete="new-password"></label>
+      <label><span>Role</span><select name="role"><option value="crew">Crew</option><option value="manager">Manager</option></select></label><button class="btn main">Save account</button></form>
+    <p id="user-error" role="alert" class="wrong"></p><p class="muted small">Saving an existing user name sets a new password and role.</p></div>
+</main>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/manage.js') }}"></script>
+{% endblock %}

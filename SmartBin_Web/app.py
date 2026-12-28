@@ -1,76 +1,25 @@
+"""
+First version of the dashboard (Streamlit), for BIN001 only.
+Run from the project folder:  python -m streamlit run SmartBin_Web/app.py
+The website in server.py has everything on this page and the Malaysia map.
+"""
 from datetime import datetime, timedelta, timezone
 import plotly.graph_objects as go
 import requests
 import streamlit as st
 from SmartBin_Web.analytics import parse, segment, forecast, full_time
+from SmartBin_Web.live import get_status, is_lid, to_time
 from SmartBin_Web.planner import show_planner
 from SmartBin_Web.schedule import (
     MODES,
     decide,
     mark_collected,
-    marked,
-    build_schedule
+    marked
 )
 
 MYT = timezone(timedelta(hours=8))
-OFFLINE_AFTER = 90      # seconds without any message from the board
-LID_ALERT_AFTER = 60    # must match the Arduino sketch
 st.set_page_config(page_title="SmartBin Campus", layout="wide")
 st.title("SmartBin Campus")
-
-
-def to_time(feed):
-    return datetime.fromisoformat(feed["created_at"].replace("Z", "+00:00"))
-
-
-def is_lid(feed):
-    return str(feed.get("field7")) == "1"
-
-
-def duration(seconds):
-    s = int(max(0, seconds))
-    if s < 60:
-        return f"{s} s"
-    if s < 3600:
-        return f"{s // 60} min {s % 60} s"
-    if s < 86400:
-        return f"{s // 3600} h {s % 3600 // 60} min"
-    return f"{s // 86400} d {s % 86400 // 3600} h"
-
-
-def run_start(items, time_of, matches):
-    """Time when the latest unbroken run of matching items began."""
-    start = None
-    for item in reversed(items):
-        t = time_of(item)
-        if not matches(item) or (start and (start - t).total_seconds() > 60):
-            break
-        start = t
-    return start
-
-
-def get_status(feeds, rows, error):
-    """Return (kind, message). kind is 'live', 'warning' or 'error'."""
-    now = datetime.now(timezone.utc)
-    if error:
-        return "error", f"Cannot reach the cloud ({error}). Showing the last downloaded data."
-    if not feeds:
-        return "warning", "No data has been received yet. Check the board's power and Wi-Fi."
-    latest = feeds[-1]
-    age = (now - to_time(latest)).total_seconds()
-    if age > OFFLINE_AFTER:
-        extra = " The last message said the lid was open." if is_lid(latest) else ""
-        return "error", (f"Device offline: no message for {duration(age)}. "
-                         f"Check the board's power and Wi-Fi.{extra}")
-    if is_lid(latest):
-        since = run_start(feeds, to_time, is_lid)
-        open_for = (now - since).total_seconds() + LID_ALERT_AFTER
-        return "warning", f"Lid open for about {duration(open_for)}. Please close the lid."
-    if rows and not rows[-1]["valid"]:
-        since = run_start(rows, lambda r: r["t"], lambda r: not r["valid"])
-        return "error", (f"Sensor failure: no valid reading for {duration((now - since).total_seconds())}. "
-                         "Check the sensor wiring and check that nothing is blocking it.")
-    return "live", "Live: the bin is reporting normally."
 
 
 @st.fragment(run_every="20s")

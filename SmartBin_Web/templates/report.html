@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Report {{ bin.name }}, SmartBin Malaysia{% endblock %}
+{% block top %}{% endblock %}
+{% block main %}
+<main class="phone" data-bin="{{ bin.id }}">
+  <div style="display:flex;justify-content:flex-end">{% include "_lang.html" %}</div>
+  <div class="sign"><div><h1>{{ bin.name }}</h1><p>{{ bin.id }}, {{ area.name }}</p></div></div>
+  <form id="form">
+    <fieldset class="pick"><legend data-t="rep_title">What is wrong with this bin?</legend>
+      {% for k in ("overflow", "smell", "litter", "damaged", "fire") %}
+      <label><input type="radio" name="kind" value="{{ k }}"><span data-t="k_{{ k }}">{{ k }}</span></label>{% endfor %}
+    </fieldset>
+    <div class="alert is-full" id="fire" hidden style="margin-top:14px"><p><b data-t="rep_fire"></b></p></div>
+    <label style="display:block;margin:16px 0"><span data-t="rep_note">Anything else?</span><textarea id="note" rows="2" maxlength="200"></textarea></label>
+    <button class="btn main wide" data-t="rep_send">Send report</button>
+    <p id="error" role="alert" style="margin-top:10px;font-weight:600"></p>
+  </form>
+  <div id="done" hidden><h2 data-t="rep_thanks"></h2><p style="margin:8px 0 18px" data-t="rep_after"></p>
+    <button class="btn" type="button" id="again" data-t="rep_again"></button></div>
+</main>
+<script type="module" src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

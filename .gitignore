@@ -1,0 +1,15 @@
+# secrets
+.streamlit/secrets.toml
+arduino/SmartBin_ThingSpeak/setting.h
+.env
+
+# made by the website on this computer
+SmartBin_Web/data/
+
+# Python and editors
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

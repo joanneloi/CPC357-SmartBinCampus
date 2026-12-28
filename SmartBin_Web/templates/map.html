@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Collection map, SmartBin Malaysia{% endblock %}
+{% block body %}map-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block lang %}{% include "_lang.html" %}{% endblock %}
+{% block main %}
+<main class="split">
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="chips" id="chips"></div>
+    <div class="notice" id="notice" role="status" hidden></div>
+    <div class="time" id="time">
+      <div class="row">
+        <output id="when" for="ahead"></output>
+        <button class="btn" type="button" id="play"></button>
+      </div>
+      <input type="range" id="ahead" min="0" max="24" step="1" value="0" aria-label="Hours ahead">
+      <div class="scale"><span data-t="now">Now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div>
+    </div>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

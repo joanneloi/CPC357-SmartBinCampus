@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}QR stickers, {{ area.name }}{% endblock %}
+{% block main %}
+<main class="page">
+  <div class="head noprint">
+    <div><h1>QR stickers</h1><p>Print and put one on each bin. The code opens the report page for that bin at <b>{{ request.host_url }}</b>, so open this page with the address that phones will use.</p></div>
+    <form><label><span>Area</span><select name="area" onchange="this.form.submit()">{% for a in areas %}<option value="{{ a.id }}" {% if a.id == area.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label></form>
+  </div>
+  <p class="noprint"><button class="btn main" type="button" onclick="print()">Print</button></p>
+  <div class="stickers">{% for b in bins %}
+    <div class="sticker"><b>Tong penuh? Beritahu kami.</b><small>Bin full? Tell us.</small>
+      <p><img src="/qr/{{ b.id }}.svg" alt="QR code for {{ b.id }}"></p><b>{{ b.name }}</b><small>{{ b.id }}</small></div>{% endfor %}
+  </div>
+</main>
+{% endblock %}

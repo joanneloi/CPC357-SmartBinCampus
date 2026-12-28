@@ -1,14 +1,12 @@
-
 """
-Collection scheduling and recommendation engine for BIN001.
+Collection scheduling and recommendation engine for a real bin.
 """
 
-import json
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
+
+from SmartBin_Web import storage
 
 MYT = timezone(timedelta(hours=8))
-LOG = Path(__file__).with_name("collections.json")
 
 # Collection interval and grace period (minutes)
 MODES = {
@@ -57,77 +55,15 @@ def rounds(mode, now):
 
     return schedule, timedelta(minutes=grace_minutes)
 
-def collection_records():
-    """Return collection records, supporting the old timestamp-only format."""
-    try:
-        values = json.loads(LOG.read_text())
-    except (OSError, ValueError, TypeError):
-        return []
-
-    records = []
-
-    for item in values:
-        # Backward compatibility with the old collections.json format.
-        if isinstance(item, str):
-            try:
-                collected_at = to_utc(
-                    datetime.fromisoformat(item.replace("Z", "+00:00"))
-                )
-                records.append({
-                    "bin_id": "BIN001",
-                    "collected_at": collected_at.isoformat(),
-                    "fill_before": None,
-                    "fill_after": None,
-                    "scheduled_round": None,
-                    "status": "Completed"
-                })
-            except (ValueError, TypeError):
-                continue
-
-        elif isinstance(item, dict) and item.get("collected_at"):
-            try:
-                record = dict(item)
-                record["collected_at"] = to_utc(
-                    datetime.fromisoformat(
-                        record["collected_at"].replace("Z", "+00:00")
-                    )
-                ).isoformat()
-                records.append(record)
-            except (ValueError, TypeError, AttributeError):
-                continue
-
-    return records
-
-
-def marked():
-    """Return cleaner-confirmed collection timestamps."""
-    return [
-        to_utc(datetime.fromisoformat(record["collected_at"]))
-        for record in collection_records()
-    ]
+def marked(bin_id="BIN001"):
+    """Return cleaner-confirmed collection times for one bin."""
+    return [r["collected_at"] for r in storage.collections(bin_id)]
 
 
 def mark_collected(fill_before=None, bin_id="BIN001"):
     """Record a cleaner-confirmed collection."""
-    records = collection_records()
+    return storage.add_collection(bin_id, fill_before)
 
-    record = {
-        "bin_id": bin_id,
-        "collected_at": datetime.now(timezone.utc).isoformat(),
-        "fill_before": (
-            round(float(fill_before), 1)
-            if fill_before is not None else None
-        ),
-        "fill_after": None,
-        "scheduled_round": None,
-        "status": "Completed"
-    }
-
-    records.append(record)
-
-    LOG.write_text(
-        json.dumps(records[-100:], indent=4)
-    )
 
 def latest_reading_at(rows, scheduled_time, freshness):
     """
@@ -156,9 +92,12 @@ def latest_reading_at(rows, scheduled_time, freshness):
 
 
 def build_schedule(mode, rows, eta=None, forecast_time=None,
-                   now=None, lookahead=5):
+                   now=None, lookahead=5, events=(), bin_id="BIN001"):
     """
     Evaluate past and upcoming collection rounds.
+
+    events are the collections detected by the sensor (analytics.segment).
+    They count as well as the ones that a cleaner confirmed.
 
     Returns a list of dictionaries containing:
     time, status, reason, fill and remaining minutes.
@@ -185,7 +124,8 @@ def build_schedule(mode, rows, eta=None, forecast_time=None,
 
     selected = past + future
 
-    confirmations = marked()
+    by_cleaner = marked(bin_id)
+    confirmations = sorted(by_cleaner + [e["time"] for e in events])
 
     # Forecast time must correspond to the timestamp of the
     # reading used to calculate the ETA.
@@ -222,7 +162,11 @@ def build_schedule(mode, rows, eta=None, forecast_time=None,
 
         if confirmation is not None:
             status = "Completed"
-            reason = "Collection confirmed by cleaner."
+            reason = (
+                "Collection confirmed by cleaner."
+                if confirmation in by_cleaner
+                else "The sensor detected that the bin was emptied."
+            )
 
         elif scheduled_time <= now:
 
@@ -317,7 +261,7 @@ def build_schedule(mode, rows, eta=None, forecast_time=None,
     return result
 
 
-def decide(mode, rows, live, p, events, now=None):
+def decide(mode, rows, live, p, events, now=None, bin_id="BIN001"):
     """
     Return (next round time, level, action).
     Preserves the existing main.py interface.
@@ -339,7 +283,7 @@ def decide(mode, rows, live, p, events, now=None):
 
     fill = rows[-1]["fill"]
 
-    confirmations = marked()
+    confirmations = marked(bin_id) + [e["time"] for e in events]
     last_done = max(confirmations, default=None)
 
     # Check the most recent scheduled round whose grace period
@@ -381,7 +325,7 @@ def decide(mode, rows, live, p, events, now=None):
     if full_at is not None and full_at < nxt:
         return nxt, "warning", "Early collection needed"
 
-    # Skip only when a recent cleaner-confirmed collection
+    # Skip only when a recent confirmed or detected collection
     # occurred and the bin remains below the skip threshold.
     future_index = times.index(nxt)
 

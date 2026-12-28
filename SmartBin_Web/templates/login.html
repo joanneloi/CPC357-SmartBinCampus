@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ "First start" if first else "Log in" }}, SmartBin Malaysia{% endblock %}
+{% block main %}
+<main class="phone">
+  <div class="sign"><div><h1>{{ "Create the manager" if first else "Log in" }}</h1>
+    <p>{{ "This account can add bins, crew accounts and more managers." if first else "For collection crews and managers." }}</p></div></div>
+  {% if first and not local %}
+  <div class="alert"><p>Nobody has an account yet. Open this website on the computer that runs it, at http://127.0.0.1, and create the manager there.</p></div>
+  {% else %}
+  <form method="post" class="form">
+    <label><span>User name</span><input type="text" name="name" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label><span>Password{{ ", at least 8 characters" if first }}</span><input type="password" name="password" autocomplete="{{ 'new-password' if first else 'current-password' }}" required {% if first %}minlength="8"{% endif %}></label>
+    {% if error %}<div class="alert is-full" role="alert"><p>{{ error }}</p></div>{% endif %}
+    <button class="btn main wide">{{ "Create account" if first else "Log in" }}</button>
+  </form>
+  {% endif %}
+  <p class="muted small">To report a problem with a bin, scan the QR code on it. No account is needed.</p>
+</main>
+{% endblock %}

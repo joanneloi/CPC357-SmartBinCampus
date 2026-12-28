@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Planning, SmartBin Malaysia{% endblock %}
+{% block main %}
+<main class="page">
+  <div class="head">
+    <div><h1>Planning</h1><p>For the manager: when waste comes in, how often each bin needs a visit, and how far the prediction can be trusted.</p></div>
+    <label><span>Area</span><select id="area">{% include "_areas.html" %}</select></label>
+  </div>
+  <div id="body"><p>Loading ...</p></div>
+</main>
+<script type="module" src="{{ url_for('static', filename='js/planning.js') }}"></script>
+{% endblock %}

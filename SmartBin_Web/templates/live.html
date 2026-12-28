@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Physical bin, SmartBin Malaysia{% endblock %}
+{% block main %}
+<main class="page" id="page">
+  <div class="head">
+    <div><h1 id="name">Physical bin</h1>
+      <p>A bin with a real sensor. An ESP32 measures the level every 20 seconds and sends it to ThingSpeak.</p></div>
+    <div class="pair"><label id="which" hidden><span>Bin</span><select id="bin"></select></label>
+      <label><span>Collection schedule</span><select id="mode"></select></label></div>
+  </div>
+  <div id="body"><p>Loading ...</p></div>
+</main>
+<script type="module" src="{{ url_for('static', filename='js/live.js') }}"></script>
+{% endblock %}
