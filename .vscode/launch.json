@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "lldb",
+      "request": "launch",
+      "args": [],
+      "cwd": "/Users/joanneloi/Documents/USM/Y4S1/CPC357/Project 1/CPC357-SmartBinCampus",
+      "program": "/Users/joanneloi/Documents/USM/Y4S1/CPC357/Project 1/CPC357-SmartBinCampus/build/Debug/outDebug"
+    }
+  ]
+}

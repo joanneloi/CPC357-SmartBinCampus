@@ -3,8 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 import streamlit as st
 
-from analytics import segment, forecast, full_time
-from schedule import MODES, rounds, build_schedule
+from SmartBin_Web.analytics import segment, forecast, full_time
+from SmartBin_Web.schedule import MODES, rounds, build_schedule
 
 MYT = timezone(timedelta(hours=8))
 

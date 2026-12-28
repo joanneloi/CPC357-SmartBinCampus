@@ -2,9 +2,9 @@ from datetime import datetime, timedelta, timezone
 import plotly.graph_objects as go
 import requests
 import streamlit as st
-from analytics import parse, segment, forecast, full_time
-from planner import show_planner
-from schedule import (
+from SmartBin_Web.analytics import parse, segment, forecast, full_time
+from SmartBin_Web.planner import show_planner
+from SmartBin_Web.schedule import (
     MODES,
     decide,
     mark_collected,
