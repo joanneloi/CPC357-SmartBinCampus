@@ -58,7 +58,12 @@ def get_status(feeds, rows, error):
     latest = feeds[-1]
     age = (now - to_time(latest)).total_seconds()
     if age > OFFLINE_AFTER:
-        extra = " The last message said the lid was open." if is_lid(latest) else ""
+        extra = ""
+        if is_lid(latest):
+            since = run_start(feeds, to_time, is_lid)
+            open_for = (to_time(latest) - since).total_seconds() + LID_ALERT_AFTER
+            extra = (f" The last report says the lid is open; it had been open for about "
+                     f"{duration(open_for)} when the device stopped reporting.")
         return "error", (f"Device offline: no message for {duration(age)}. "
                          f"Check the board's power and Wi-Fi.{extra}")
     if is_lid(latest):

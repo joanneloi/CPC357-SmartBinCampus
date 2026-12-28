@@ -1,6 +1,4 @@
 // SmartBin: measure fill and upload to ThingSpeak every 20 s
-// Fields: 1 distance (cm), 2 fill (%), 3 valid, 4 good samples, 5 at 90% or more,
-//         6 Wi-Fi signal (dBm), 7 lid left open
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -11,11 +9,8 @@ const int ECHO_PIN = A2;        // GPIO 6, through the resistor divider
 const int REED_PIN = A4;   // replace with your GPIO number
 const float EMPTY_CM = 26.5;
 const float FULL_CM  = 4.0;
-const unsigned long UPLOAD_MS = 20000;      // ThingSpeak accepts one message every 15 s
-const unsigned long LID_ALERT_MS = 60000;   // must match LID_ALERT_AFTER in config.py
 unsigned long lastUpload = 0;
-unsigned long lastOpen = 0;
-unsigned long openSince = 0;                // 0 while the lid is closed
+unsigned long lastOpen = 0, openSince = 0;
 
 float readDistance() {
   digitalWrite(TRIG_PIN, LOW);  delayMicroseconds(2);
@@ -40,20 +35,6 @@ bool connectWiFi() {
   struct tm t;
   getLocalTime(&t, 10000);
   return true;
-}
-
-void postToCloud(const String& body) {
-  WiFiClientSecure tls;
-  tls.useBuiltinCACertBundle();   // verifies the server certificate
-  HTTPClient http;
-  if (!http.begin(tls, "https://api.thingspeak.com/update")) return;
-  http.setTimeout(8000);
-  http.addHeader("Content-Type", "application/x-www-form-urlencoded");
-  int status = http.POST(body);
-  long entry = status == 200 ? http.getString().toInt() : 0;
-  if (entry > 0) Serial.printf("Upload OK, entry %ld\n", entry);
-  else Serial.printf("Upload failed, status %d\n", status);
-  http.end();
 }
 
 void measureAndUpload() {
@@ -92,13 +73,17 @@ void measureAndUpload() {
     body += "&field5=" + String(fill >= 90 ? 1 : 0);
   }
 
-  postToCloud(body);
-}
-
-void sendLidOpen() {
-  if (!connectWiFi()) return;
-  Serial.println("Lid open for more than 60 s - alert sent");
-  postToCloud("api_key=" + String(WRITE_KEY) + "&field6=" + String(WiFi.RSSI()) + "&field7=1");
+  WiFiClientSecure tls;
+  tls.useBuiltinCACertBundle();   // verifies the server certificate
+  HTTPClient http;
+  if (!http.begin(tls, "https://api.thingspeak.com/update")) return;
+  http.setTimeout(8000);
+  http.addHeader("Content-Type", "application/x-www-form-urlencoded");
+  int status = http.POST(body);
+  long entry = status == 200 ? http.getString().toInt() : 0;
+  if (entry > 0) Serial.printf("Upload OK, entry %ld\n", entry);
+  else Serial.printf("Upload failed, status %d\n", status);
+  http.end();
 }
 
 void setup() {
@@ -111,26 +96,45 @@ void setup() {
   connectWiFi();
 }
 
+void uploadLidOpen() {
+  if (!connectWiFi()) return;
+  WiFiClientSecure tls;
+  tls.useBuiltinCACertBundle();
+  HTTPClient http;
+  if (!http.begin(tls, "https://api.thingspeak.com/update")) return;
+  http.setTimeout(8000);
+  http.addHeader("Content-Type", "application/x-www-form-urlencoded");
+  int status = http.POST("api_key=" + String(WRITE_KEY) + "&field7=1");
+  long entry = status == 200 ? http.getString().toInt() : 0;
+  if (entry > 0) Serial.printf("Lid alert sent, entry %ld\n", entry);
+  else Serial.printf("Lid alert failed, status %d\n", status);
+  http.end();
+}
+
 void loop() {
   if (digitalRead(REED_PIN) == HIGH) {   // lid open
+    if (openSince == 0) openSince = millis();
     lastOpen = millis();
-    if (openSince == 0) openSince = lastOpen;
-    Serial.println("Lid open - skipped");
-    if (lastOpen - openSince >= LID_ALERT_MS && lastOpen - lastUpload >= UPLOAD_MS) {
-      sendLidOpen();
+    unsigned long openMs = millis() - openSince;
+    Serial.printf("Lid open for %lu s\n", openMs / 1000);
+    if (openMs >= 60000 && millis() - lastUpload >= 20000) {
+      uploadLidOpen();
       lastUpload = millis();
     }
     delay(500);
     return;
   }
-  openSince = 0;
+  openSince = 0;                         // lid closed, so reset the timer
   if (lastOpen != 0 && millis() - lastOpen < 3000) {   // let rubbish settle
     delay(50);
     return;
   }
-  if (lastUpload == 0 || millis() - lastUpload >= UPLOAD_MS) {
+  if (lastUpload == 0 || millis() - lastUpload >= 20000) {
     measureAndUpload();
     lastUpload = millis();
   }
   delay(50);
 }
+
+
+

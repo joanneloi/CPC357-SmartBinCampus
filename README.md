@@ -240,16 +240,8 @@ SmartBin_Web/
   weather.py                  rain in the next hours
   storage.py                  the SQLite database
   static/, templates/         web pages
-  app.py, planner.py          first version of the dashboard (Streamlit)
 tests/                        automated tests
 docs/                         methods, diagram, screenshots
-```
-
-The first version still runs:
-
-```bash
-pip install -r requirements-streamlit.txt
-python -m streamlit run SmartBin_Web/app.py
 ```
 
 ## When something goes wrong

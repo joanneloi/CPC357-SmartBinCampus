@@ -42,6 +42,19 @@ def test_states_of_the_board(feed):
         assert page["live"] == (kind == "live")
 
 
+def test_offline_board_reports_lid_state(feed):
+    records = feeds("offline")
+    for record in records[-6:]:
+        record["field7"] = "1"
+    feed(records)
+
+    page = live.page("", wait=5)
+
+    assert page["kind"] == "error"
+    assert "Device offline" in page["message"]
+    assert "last report says the lid is open" in page["message"]
+
+
 def test_cloud_error_keeps_old_data_and_hides_the_key(feed):
     feed(feeds())
     live.page("", wait=5)
