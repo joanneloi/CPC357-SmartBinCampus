@@ -1,0 +1,50 @@
+[
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T09:00:00+00:00",
+        "fill_before": 78.5,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    },
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T14:38:09.621067+00:00",
+        "fill_before": null,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    },
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T15:01:06.733749+00:00",
+        "fill_before": 90.4,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    },
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T15:01:12.804264+00:00",
+        "fill_before": 90.4,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    },
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T15:01:19.715522+00:00",
+        "fill_before": 0.0,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    },
+    {
+        "bin_id": "BIN001",
+        "collected_at": "2026-12-27T15:12:26.555230+00:00",
+        "fill_before": 71.4,
+        "fill_after": null,
+        "scheduled_round": null,
+        "status": "Completed"
+    }
+]
