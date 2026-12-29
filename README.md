@@ -87,7 +87,7 @@ The website works without this part. Do it when you have the board and the senso
 | 4 | Good samples out of 5 | 5 |
 | 5 | At 90% or more, 0 or 1 | 0 |
 | 6 | Wi-Fi signal, dBm | -58 |
-| 7 | Lid open for more than 60 s, sent as 1 | |
+| 7 | Lid open for 60 s or more; sends 1 every 20 s until closed | 1 |
 
 #### Step 2: Connect the parts
 
@@ -126,13 +126,15 @@ The board needs 2.4 GHz Wi-Fi with a name and a password. Campus Wi-Fi that asks
 
 1. In the Arduino IDE, open *Boards Manager* and install the newest **esp32** by Espressif Systems.
 2. Open `arduino/SmartBin_ThingSpeak/SmartBin_ThingSpeak.ino`.
-3. Choose the board *Cytron Maker Feather AIoT S3* and its port, then press *Upload*.
+3. For the first upload, connect the board by USB, choose *Cytron Maker Feather AIoT S3* and its USB port, then press *Upload*.
 4. Open the *Serial Monitor* at **115200** and close the lid. About every 20 seconds it shows:
 
 ```
 Distance: 15.0 cm   Fill: 51 %
 Upload OK, entry 123
 ```
+
+The board now connects to the Wi-Fi in `setting.h` and starts wireless OTA. For later sketch updates, keep the computer and board on the same Wi-Fi network, choose *Tools > Port > Network Ports > SmartBin-ESP32* (or the board's displayed IP address) in the Arduino IDE, then press *Upload*. The USB port remains available if the network does not show the board. The board still needs power; only the data connection and firmware upload are wireless.
 
 #### Step 5: Measure your own bin
 
@@ -174,7 +176,7 @@ Start with an empty bin. After every "Upload OK", add about 1 cm of waste and cl
 | No port in the Arduino IDE | Use a USB cable that carries data, not only power. |
 | "Connecting to Wi-Fi ... failed" | Check the name and the password in `setting.h`. Use 2.4 GHz. |
 | "Invalid reading" | Check TRIG, ECHO, the divider and the supply of the sensor. |
-| "Lid open - skipped" with the lid closed | Move the magnet closer to the reed switch and check A4 and GND. |
+| Serial Monitor repeatedly says "Lid open for ..." with the lid closed | Move the magnet closer to the reed switch and check A4 and GND. After 60 seconds open, the board sends a `field7=1` alert. |
 | "Upload failed" | Check the **write** key. Let only one board send to a channel. |
 | Website: "Cannot reach the cloud" | Check the internet, the channel ID and the **read** key in `secrets.toml`. |
 | Website: "Device offline" | Check the power and the Wi-Fi of the board. |
